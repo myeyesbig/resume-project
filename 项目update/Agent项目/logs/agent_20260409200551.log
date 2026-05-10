@@ -1,0 +1,37 @@
+2026-04-09 20:05:53,877 - agent - ERROR - file_handler.py:80 - [listdir_with_allowed_type] 目录不存在或不是目录: data
+2026-04-09 20:05:53,877 - agent - ERROR - file_handler.py:30 - [md5] 文件不存在: txt
+2026-04-09 20:05:53,878 - agent - ERROR - vector_store.py:92 - [加载知识库]txt加载失败：Error loading txt
+Traceback (most recent call last):
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 42, in lazy_load
+    with open(self.file_path, encoding=self.encoding) as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'txt'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 76, in load_document
+    documents: list[Document] = get_file_documents(path)
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 55, in get_file_documents
+    return txt_loader(read_path)
+  File "D:\桌面\transformer\Agent项目\utils\file_handler.py", line 105, in txt_loader
+    return TextLoader(filepath).load()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\document_loaders\base.py", line 43, in load
+    return list(self.lazy_load())
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 58, in lazy_load
+    raise RuntimeError(f"Error loading {self.file_path}") from e
+RuntimeError: Error loading txt
+2026-04-09 20:05:53,882 - agent - ERROR - file_handler.py:30 - [md5] 文件不存在: pdf
+2026-04-09 20:05:53,882 - agent - ERROR - vector_store.py:92 - [加载知识库]pdf加载失败：name 'passwd' is not defined
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 76, in load_document
+    documents: list[Document] = get_file_documents(path)
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 58, in get_file_documents
+    return pdf_loader(read_path)
+  File "D:\桌面\transformer\Agent项目\utils\file_handler.py", line 99, in pdf_loader
+    return PyPDFLoader(filepath, passwd).load()
+                                 ^^^^^^
+NameError: name 'passwd' is not defined

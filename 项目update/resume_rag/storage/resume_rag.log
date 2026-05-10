@@ -1,0 +1,21 @@
+2026-04-13 21:50:25,411 | INFO | resume_rag | ingested file=选购指南.txt file_id=94bd6c0b4283b8524f4e8dfc5b72f8ab chunks=20
+2026-04-13 21:57:21,689 | INFO | resume_rag | ingested file=扫地机器人100问.pdf file_id=6d726f4604d9e7ebcf59a932ae9e9c00 chunks=16
+2026-04-13 22:02:32,113 | INFO | resume_rag | ingested file=故障排除.txt file_id=928c24dbdeeb1c0a109f5620c8bac429 chunks=37
+2026-04-13 22:02:50,795 | INFO | resume_rag | deleted file=928c24dbdeeb1c0a109f5620c8bac429
+2026-04-13 22:44:14,979 | INFO | resume_rag | ingested file=卢博儒_复旦大学_13409975821.pdf file_id=8c86b44cac235f07d68965014d1d6457 chunks=4
+2026-04-13 23:12:54,515 | WARNING | stage timeout stage=rerank timeout=6.0s
+2026-04-13 23:13:01,073 | INFO | answer session_id=real-eval-check mode=factual status=partial_fallback enhancement=False weak_match=False first_dense_score=0.4140239510401326
+2026-04-13 23:13:33,614 | INFO | answer session_id=test-eval-weak mode=evaluative status=weak_match_rejected enhancement=False weak_match=True first_dense_score=0.2
+2026-04-13 23:13:33,693 | INFO | answer session_id=test-timeout mode=factual status=partial_fallback enhancement=False weak_match=False first_dense_score=0.72
+2026-04-13 23:13:46,199 | WARNING | stage timeout stage=rerank timeout=6.0s
+2026-04-13 23:13:54,694 | INFO | answer session_id=real-eval-check-2 mode=evaluative status=partial_fallback enhancement=False weak_match=False first_dense_score=0.46876233918476357
+2026-04-13 23:14:08,930 | INFO | answer session_id=test-timeout-view mode=factual status=partial_fallback enhancement=False weak_match=False first_dense_score=0.72
+2026-04-13 23:14:57,900 | INFO | answer session_id=test-timeout-view-2 mode=factual status=partial_fallback enhancement=False weak_match=False first_dense_score=0.72
+2026-04-13 23:15:06,005 | WARNING | stage timeout stage=rerank timeout=6.0s
+2026-04-13 23:15:11,911 | INFO | answer session_id=real-eval-check-3 mode=evaluative status=partial_fallback enhancement=False weak_match=False first_dense_score=0.46876233918476357
+2026-04-13 23:16:00,394 | WARNING | stage timeout stage=answer timeout=10.0s
+2026-04-13 23:16:00,396 | INFO | answer session_id=real-eval-check-4 mode=evaluative status=partial_fallback enhancement=False weak_match=False first_dense_score=0.46876233918476357
+2026-04-13 23:21:31,883 | WARNING | stage timeout stage=rerank timeout=6.0s
+2026-04-13 23:21:40,071 | INFO | answer session_id=streamlit-5636fd30 mode=factual status=partial_fallback enhancement=False weak_match=False first_dense_score=0.6529103365268334
+2026-04-13 23:22:24,628 | INFO | answer session_id=streamlit-5636fd30 mode=evaluative status=success enhancement=False weak_match=False first_dense_score=0.46876233918476357
+2026-04-13 23:23:11,338 | INFO | answer session_id=streamlit-5636fd30 mode=evaluative status=success enhancement=False weak_match=False first_dense_score=0.41252108435808643

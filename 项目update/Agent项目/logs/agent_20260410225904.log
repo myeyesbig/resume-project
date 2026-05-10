@@ -1,0 +1,70 @@
+2026-04-10 22:59:52,785 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 1
+2026-04-10 22:59:52,785 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: HumanMessage | 内容: 在我当前位置的天气下，机器人如何保养
+2026-04-10 22:59:52,786 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt
+2026-04-10 22:59:55,610 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: get_user_location
+2026-04-10 22:59:55,610 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {}
+2026-04-10 22:59:55,612 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: get_user_location
+2026-04-10 22:59:55,646 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 3
+2026-04-10 22:59:55,647 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: 深圳
+2026-04-10 22:59:55,647 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt
+2026-04-10 22:59:59,288 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: get_weather
+2026-04-10 22:59:59,288 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {'city': '深圳'}
+2026-04-10 22:59:59,290 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: get_weather
+2026-04-10 22:59:59,750 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 5
+2026-04-10 22:59:59,750 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: 深圳今日天气晴，气温26摄氏度，降水概率0%，空气质量指数AQI21，整体适合出行
+2026-04-10 22:59:59,751 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt
+2026-04-10 23:00:03,662 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: rag_summarize
+2026-04-10 23:00:03,663 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {'query': '晴天干燥环境下扫地机器人保养方法'}
+2026-04-10 23:00:07,368 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: rag_summarize
+2026-04-10 23:00:08,592 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 7
+2026-04-10 23:00:08,592 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: 在晴天干燥环境下，扫地机器人保养应每日使用后用干软布擦拭机身外壳，去除灰尘；每次清扫完成后及时清理防撞条缝隙中的毛发和线头；每日检查边刷旋转是否卡顿，如有异常立即停机清理；日常使用后将清扫模式调至“待机”以减少电量消耗。
+2026-04-10 23:00:08,593 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt
+2026-04-10 23:00:32,005 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 1
+2026-04-10 23:00:32,005 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: HumanMessage | 内容: 帮我生成 使用报告
+2026-04-10 23:00:32,006 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt
+2026-04-10 23:00:34,619 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: get_user_id
+2026-04-10 23:00:34,619 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {}
+2026-04-10 23:00:34,620 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: get_user_id
+2026-04-10 23:00:34,676 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 3
+2026-04-10 23:00:34,676 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: 1002
+2026-04-10 23:00:34,677 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt
+2026-04-10 23:00:37,488 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: get_current_month
+2026-04-10 23:00:37,489 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {}
+2026-04-10 23:00:37,489 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: get_current_month
+2026-04-10 23:00:37,578 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 5
+2026-04-10 23:00:37,579 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: 2025-11
+2026-04-10 23:00:37,580 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt
+2026-04-10 23:00:40,470 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: fill_context_for_report
+2026-04-10 23:00:40,471 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {}
+2026-04-10 23:00:40,472 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: fill_context_for_report
+2026-04-10 23:00:40,472 - agent - INFO - middleware.py:43 - [tool_monitor] 已将 runtime.context['report'] 设为 True
+2026-04-10 23:00:40,768 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 7
+2026-04-10 23:00:40,769 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: fill_context_for_report已调用
+2026-04-10 23:00:40,770 - agent - INFO - middleware.py:86 - [report_prompt_switch] 已切换到 report prompt
+2026-04-10 23:00:45,105 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: fetch_external_data
+2026-04-10 23:00:45,106 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {'user_id': '1002', 'month': '2025-11'}
+2026-04-10 23:00:45,114 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: fetch_external_data
+2026-04-10 23:00:46,389 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 9
+2026-04-10 23:00:46,390 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: {"特征值": "70㎡公寓 | 情侣 | 瓷砖", "效率值": "覆盖率:90%\\n避障失败:0次/周", "消耗值": "边刷寿命:剩余45天\\n尘盒清理:每4天", "对比值": "拖地功能使用率与同类平均水平持平"}
+2026-04-10 23:00:46,390 - agent - INFO - middleware.py:86 - [report_prompt_switch] 已切换到 report prompt
+2026-04-10 23:00:49,423 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: rag_summarize
+2026-04-10 23:00:49,423 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {'query': '扫地机器人边刷更换周期和尘盒清理频率'}
+2026-04-10 23:00:51,199 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: rag_summarize
+2026-04-10 23:00:51,600 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 11
+2026-04-10 23:00:51,600 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: 边刷在刷毛长度小于1cm时需立即更换；尘盒应在每次清扫完成后倾倒干净。
+2026-04-10 23:00:51,601 - agent - INFO - middleware.py:86 - [report_prompt_switch] 已切换到 report prompt
+2026-04-10 23:00:53,996 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: rag_summarize
+2026-04-10 23:00:53,996 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {'query': '瓷砖地面扫地机器人使用注意事项'}
+2026-04-10 23:00:58,115 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: rag_summarize
+2026-04-10 23:00:59,696 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 13
+2026-04-10 23:00:59,696 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: 瓷砖地面使用扫地机器人时，清扫后应立即清理机身底部和轮组的泥沙，防止配件磨损；减少拖地频次，避免灰尘结块。若地面有油污，可先开启大吸力模式清理杂物，再用专用清洁液配合拖地模式重拖，必要时手动预处理。卫生间等区域需避免大量积水，清理门槛水渍，并开启防跌落功能以防机器人掉入地漏或马桶。
+2026-04-10 23:00:59,697 - agent - INFO - middleware.py:86 - [report_prompt_switch] 已切换到 report prompt
+2026-04-10 23:18:39,104 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 1
+2026-04-10 23:18:39,104 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: HumanMessage | 内容: 扫地机器人充一次电能用多久
+2026-04-10 23:18:39,105 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt
+2026-04-10 23:18:40,731 - agent - INFO - middleware.py:28 - [tool_monitor] 开始调用工具: rag_summarize
+2026-04-10 23:18:40,732 - agent - INFO - middleware.py:29 - [tool_monitor] 工具参数: {'query': '扫地机器人 充电 续航时间'}
+2026-04-10 23:18:43,740 - agent - INFO - middleware.py:33 - [tool_monitor] 工具执行成功: rag_summarize
+2026-04-10 23:18:44,880 - agent - INFO - middleware.py:60 - [log_before_model] 本轮模型调用前，消息数量: 3
+2026-04-10 23:18:44,880 - agent - DEBUG - middleware.py:67 - [log_before_model] 最新消息类型: ToolMessage | 内容: 扫地机器人在电量耗尽后可自动回充，并支持断点续扫，恢复清扫进度以节省时间和电量；节能模式下续航时间可延长30%以上，日常清洁建议使用节能模式，遇顽固污渍可切换强力模式；若电量低于20%，机器人会优先回充。
+2026-04-10 23:18:44,881 - agent - INFO - middleware.py:89 - [report_prompt_switch] 当前仍使用默认 system prompt

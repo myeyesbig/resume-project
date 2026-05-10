@@ -1,0 +1,22 @@
+2026-04-10 20:22:50,108 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有1条消息
+2026-04-10 20:22:50,108 - agent - DEBUG - middleware.py:42 - [log_before_model] HumanMessage| 扫地机器人在我所在的地区下如何保养
+2026-04-10 20:22:52,543 - agent - INFO - middleware.py:20 - [tool monitor]执行工具：get_user_location
+2026-04-10 20:22:52,544 - agent - INFO - middleware.py:21 - [tool monitor]传入参数：{}
+2026-04-10 20:22:52,545 - agent - INFO - middleware.py:26 - [tool_monitor]工具get_user_location调用成功
+2026-04-10 20:22:52,547 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有3条消息
+2026-04-10 20:22:52,548 - agent - DEBUG - middleware.py:42 - [log_before_model] ToolMessage| 上海
+2026-04-10 20:22:55,517 - agent - INFO - middleware.py:20 - [tool monitor]执行工具：get_weather
+2026-04-10 20:22:55,517 - agent - INFO - middleware.py:21 - [tool monitor]传入参数：{'city': '上海'}
+2026-04-10 20:22:55,520 - agent - INFO - middleware.py:26 - [tool_monitor]工具get_weather调用成功
+2026-04-10 20:22:55,522 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有5条消息
+2026-04-10 20:22:55,522 - agent - DEBUG - middleware.py:42 - [log_before_model] ToolMessage| 上海今日天气晴，气温26摄氏度，降水概率0%，空气质量指数AQI21，整体适合出行
+2026-04-10 20:22:59,562 - agent - INFO - middleware.py:20 - [tool monitor]执行工具：rag_summarize
+2026-04-10 20:22:59,563 - agent - INFO - middleware.py:21 - [tool monitor]传入参数：{'query': '扫地机器人在晴朗、湿度适中的城市如何保养'}
+2026-04-10 20:23:01,935 - agent - INFO - middleware.py:26 - [tool_monitor]工具rag_summarize调用成功
+2026-04-10 20:23:01,937 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有7条消息
+2026-04-10 20:23:01,937 - agent - DEBUG - middleware.py:42 - [log_before_model] ToolMessage| 参考资料中未提及扫地机器人在晴朗、湿度适中的城市的具体保养方法。
+2026-04-10 20:23:04,526 - agent - INFO - middleware.py:20 - [tool monitor]执行工具：rag_summarize
+2026-04-10 20:23:04,526 - agent - INFO - middleware.py:21 - [tool monitor]传入参数：{'query': '扫地机器人日常保养方法'}
+2026-04-10 20:23:07,669 - agent - INFO - middleware.py:26 - [tool_monitor]工具rag_summarize调用成功
+2026-04-10 20:23:07,670 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有9条消息
+2026-04-10 20:23:07,670 - agent - DEBUG - middleware.py:42 - [log_before_model] ToolMessage| 定期清理滚刷和边刷上的缠绕物，清空尘盒，擦拭传感器和充电触点，检查并清理滤网，避免在潮湿或有水区域使用，长时间不用时断开电源并存放于干燥处。

@@ -1,0 +1,22 @@
+2026-04-10 20:49:59,505 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有1条消息
+2026-04-10 20:49:59,506 - agent - DEBUG - middleware.py:42 - [log_before_model] HumanMessage| 给我生成我的使用报告
+2026-04-10 20:50:02,552 - agent - INFO - middleware.py:20 - [tool monitor]执行工具：get_user_id
+2026-04-10 20:50:02,552 - agent - INFO - middleware.py:21 - [tool monitor]传入参数：{}
+2026-04-10 20:50:02,553 - agent - INFO - middleware.py:26 - [tool_monitor]工具get_user_id调用成功
+2026-04-10 20:50:02,554 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有3条消息
+2026-04-10 20:50:02,554 - agent - DEBUG - middleware.py:42 - [log_before_model] ToolMessage| 1008
+2026-04-10 20:50:04,541 - agent - INFO - middleware.py:20 - [tool monitor]执行工具：get_current_month
+2026-04-10 20:50:04,541 - agent - INFO - middleware.py:21 - [tool monitor]传入参数：{}
+2026-04-10 20:50:04,542 - agent - INFO - middleware.py:26 - [tool_monitor]工具get_current_month调用成功
+2026-04-10 20:50:04,542 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有5条消息
+2026-04-10 20:50:04,543 - agent - DEBUG - middleware.py:42 - [log_before_model] ToolMessage| 2025-10
+2026-04-10 20:50:06,624 - agent - INFO - middleware.py:20 - [tool monitor]执行工具：fill_context_for_report
+2026-04-10 20:50:06,624 - agent - INFO - middleware.py:21 - [tool monitor]传入参数：{}
+2026-04-10 20:50:06,625 - agent - INFO - middleware.py:26 - [tool_monitor]工具fill_context_for_report调用成功
+2026-04-10 20:50:06,626 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有7条消息
+2026-04-10 20:50:06,626 - agent - DEBUG - middleware.py:42 - [log_before_model] ToolMessage| fill_context_for_report已调用
+2026-04-10 20:50:09,183 - agent - INFO - middleware.py:20 - [tool monitor]执行工具：fetch_external_data
+2026-04-10 20:50:09,183 - agent - INFO - middleware.py:21 - [tool monitor]传入参数：{'user_id': '1008', 'month': '2025-10'}
+2026-04-10 20:50:09,185 - agent - INFO - middleware.py:26 - [tool_monitor]工具fetch_external_data调用成功
+2026-04-10 20:50:09,186 - agent - INFO - middleware.py:40 - [log_before_model]即将调用模型。带有9条消息
+2026-04-10 20:50:09,186 - agent - DEBUG - middleware.py:42 - [log_before_model] ToolMessage| {"特征值": "100㎡三居 | 三口之家 | 大理石", "效率值": "覆盖率:88%\\n避障成功率:93%", "消耗值": "主刷寿命:剩余65天\\n水箱加水:每日1次", "对比值": "大理石地面清洁效果低于同类10%"}

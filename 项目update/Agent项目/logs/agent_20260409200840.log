@@ -1,0 +1,121 @@
+2026-04-09 20:08:42,760 - agent - ERROR - vector_store.py:92 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫地机器人100问.pdf加载失败：name 'passwd' is not defined
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 76, in load_document
+    documents: list[Document] = get_file_documents(path)
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 58, in get_file_documents
+    return pdf_loader(read_path)
+  File "D:\桌面\transformer\Agent项目\utils\file_handler.py", line 99, in pdf_loader
+    return PyPDFLoader(filepath, passwd).load()
+                                 ^^^^^^
+NameError: name 'passwd' is not defined
+2026-04-09 20:08:42,765 - agent - ERROR - vector_store.py:92 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫地机器人100问2.txt加载失败：Error loading D:\桌面\transformer\Agent项目\data\扫地机器人100问2.txt
+Traceback (most recent call last):
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 43, in lazy_load
+    text = f.read()
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xab in position 4: illegal multibyte sequence
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 76, in load_document
+    documents: list[Document] = get_file_documents(path)
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 55, in get_file_documents
+    return txt_loader(read_path)
+  File "D:\桌面\transformer\Agent项目\utils\file_handler.py", line 105, in txt_loader
+    return TextLoader(filepath).load()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\document_loaders\base.py", line 43, in load
+    return list(self.lazy_load())
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 56, in lazy_load
+    raise RuntimeError(f"Error loading {self.file_path}") from e
+RuntimeError: Error loading D:\桌面\transformer\Agent项目\data\扫地机器人100问2.txt
+2026-04-09 20:08:42,770 - agent - ERROR - vector_store.py:92 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫拖一体机器人100问.txt加载失败：Error loading D:\桌面\transformer\Agent项目\data\扫拖一体机器人100问.txt
+Traceback (most recent call last):
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 43, in lazy_load
+    text = f.read()
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xab in position 4: illegal multibyte sequence
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 76, in load_document
+    documents: list[Document] = get_file_documents(path)
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 55, in get_file_documents
+    return txt_loader(read_path)
+  File "D:\桌面\transformer\Agent项目\utils\file_handler.py", line 105, in txt_loader
+    return TextLoader(filepath).load()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\document_loaders\base.py", line 43, in load
+    return list(self.lazy_load())
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 56, in lazy_load
+    raise RuntimeError(f"Error loading {self.file_path}") from e
+RuntimeError: Error loading D:\桌面\transformer\Agent项目\data\扫拖一体机器人100问.txt
+2026-04-09 20:08:42,774 - agent - ERROR - vector_store.py:92 - [加载知识库]D:\桌面\transformer\Agent项目\data\故障排除.txt加载失败：Error loading D:\桌面\transformer\Agent项目\data\故障排除.txt
+Traceback (most recent call last):
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 43, in lazy_load
+    text = f.read()
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xab in position 2: illegal multibyte sequence
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 76, in load_document
+    documents: list[Document] = get_file_documents(path)
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 55, in get_file_documents
+    return txt_loader(read_path)
+  File "D:\桌面\transformer\Agent项目\utils\file_handler.py", line 105, in txt_loader
+    return TextLoader(filepath).load()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\document_loaders\base.py", line 43, in load
+    return list(self.lazy_load())
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 56, in lazy_load
+    raise RuntimeError(f"Error loading {self.file_path}") from e
+RuntimeError: Error loading D:\桌面\transformer\Agent项目\data\故障排除.txt
+2026-04-09 20:08:42,778 - agent - ERROR - vector_store.py:92 - [加载知识库]D:\桌面\transformer\Agent项目\data\维护保养.txt加载失败：Error loading D:\桌面\transformer\Agent项目\data\维护保养.txt
+Traceback (most recent call last):
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 43, in lazy_load
+    text = f.read()
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xab in position 4: illegal multibyte sequence
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 76, in load_document
+    documents: list[Document] = get_file_documents(path)
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 55, in get_file_documents
+    return txt_loader(read_path)
+  File "D:\桌面\transformer\Agent项目\utils\file_handler.py", line 105, in txt_loader
+    return TextLoader(filepath).load()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\document_loaders\base.py", line 43, in load
+    return list(self.lazy_load())
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 56, in lazy_load
+    raise RuntimeError(f"Error loading {self.file_path}") from e
+RuntimeError: Error loading D:\桌面\transformer\Agent项目\data\维护保养.txt
+2026-04-09 20:08:42,781 - agent - ERROR - vector_store.py:92 - [加载知识库]D:\桌面\transformer\Agent项目\data\选购指南.txt加载失败：Error loading D:\桌面\transformer\Agent项目\data\选购指南.txt
+Traceback (most recent call last):
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 43, in lazy_load
+    text = f.read()
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xab in position 2: illegal multibyte sequence
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 76, in load_document
+    documents: list[Document] = get_file_documents(path)
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 55, in get_file_documents
+    return txt_loader(read_path)
+  File "D:\桌面\transformer\Agent项目\utils\file_handler.py", line 105, in txt_loader
+    return TextLoader(filepath).load()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\document_loaders\base.py", line 43, in load
+    return list(self.lazy_load())
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_community\document_loaders\text.py", line 56, in lazy_load
+    raise RuntimeError(f"Error loading {self.file_path}") from e
+RuntimeError: Error loading D:\桌面\transformer\Agent项目\data\选购指南.txt

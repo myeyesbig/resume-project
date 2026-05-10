@@ -1,0 +1,6 @@
+2026-04-10 22:57:49,946 - agent - INFO - vector_store.py:193 - [加载向量知识] 文件 D:\桌面\transformer\Agent项目\data\扫地机器人100问.pdf 已处理过，本次跳过
+2026-04-10 22:57:49,948 - agent - INFO - vector_store.py:193 - [加载向量知识] 文件 D:\桌面\transformer\Agent项目\data\扫地机器人100问2.txt 已处理过，本次跳过
+2026-04-10 22:57:49,949 - agent - INFO - vector_store.py:193 - [加载向量知识] 文件 D:\桌面\transformer\Agent项目\data\扫拖一体机器人100问.txt 已处理过，本次跳过
+2026-04-10 22:57:49,951 - agent - INFO - vector_store.py:193 - [加载向量知识] 文件 D:\桌面\transformer\Agent项目\data\故障排除.txt 已处理过，本次跳过
+2026-04-10 22:57:49,952 - agent - INFO - vector_store.py:193 - [加载向量知识] 文件 D:\桌面\transformer\Agent项目\data\维护保养.txt 已处理过，本次跳过
+2026-04-10 22:57:49,953 - agent - INFO - vector_store.py:193 - [加载向量知识] 文件 D:\桌面\transformer\Agent项目\data\选购指南.txt 已处理过，本次跳过

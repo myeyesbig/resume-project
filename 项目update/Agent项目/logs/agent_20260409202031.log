@@ -1,0 +1,234 @@
+2026-04-09 20:20:37,751 - agent - ERROR - vector_store.py:94 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫地机器人100问.pdf加载失败：Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 88, in load_document
+    self.vector_store.add_documents(split_document)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\vectorstores\base.py", line 258, in add_documents
+    return self.add_texts(texts, metadatas, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_chroma\vectorstores.py", line 651, in add_texts
+    self._collection.upsert(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        metadatas=metadatas,  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        ids=ids_with_metadata,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\models\Collection.py", line 513, in upsert
+    self._client._upsert(
+    ~~~~~~~~~~~~~~~~~~~~^
+        collection_id=self.id,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database=self.database,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\rust.py", line 511, in _upsert
+    return self.bindings.upsert(
+           ~~~~~~~~~~~~~~~~~~~~^
+        str(collection_id),
+        ^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database,
+        ^^^^^^^^^
+    )
+    ^
+chromadb.errors.InternalError: Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+2026-04-09 20:20:41,549 - agent - ERROR - vector_store.py:94 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫地机器人100问2.txt加载失败：Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 88, in load_document
+    self.vector_store.add_documents(split_document)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\vectorstores\base.py", line 258, in add_documents
+    return self.add_texts(texts, metadatas, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_chroma\vectorstores.py", line 651, in add_texts
+    self._collection.upsert(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        metadatas=metadatas,  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        ids=ids_with_metadata,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\models\Collection.py", line 513, in upsert
+    self._client._upsert(
+    ~~~~~~~~~~~~~~~~~~~~^
+        collection_id=self.id,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database=self.database,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\rust.py", line 511, in _upsert
+    return self.bindings.upsert(
+           ~~~~~~~~~~~~~~~~~~~~^
+        str(collection_id),
+        ^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database,
+        ^^^^^^^^^
+    )
+    ^
+chromadb.errors.InternalError: Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+2026-04-09 20:20:50,297 - agent - ERROR - vector_store.py:94 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫拖一体机器人100问.txt加载失败：Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 88, in load_document
+    self.vector_store.add_documents(split_document)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\vectorstores\base.py", line 258, in add_documents
+    return self.add_texts(texts, metadatas, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_chroma\vectorstores.py", line 651, in add_texts
+    self._collection.upsert(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        metadatas=metadatas,  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        ids=ids_with_metadata,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\models\Collection.py", line 513, in upsert
+    self._client._upsert(
+    ~~~~~~~~~~~~~~~~~~~~^
+        collection_id=self.id,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database=self.database,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\rust.py", line 511, in _upsert
+    return self.bindings.upsert(
+           ~~~~~~~~~~~~~~~~~~~~^
+        str(collection_id),
+        ^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database,
+        ^^^^^^^^^
+    )
+    ^
+chromadb.errors.InternalError: Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+2026-04-09 20:21:01,962 - agent - ERROR - vector_store.py:94 - [加载知识库]D:\桌面\transformer\Agent项目\data\故障排除.txt加载失败：Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 88, in load_document
+    self.vector_store.add_documents(split_document)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\vectorstores\base.py", line 258, in add_documents
+    return self.add_texts(texts, metadatas, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_chroma\vectorstores.py", line 651, in add_texts
+    self._collection.upsert(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        metadatas=metadatas,  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        ids=ids_with_metadata,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\models\Collection.py", line 513, in upsert
+    self._client._upsert(
+    ~~~~~~~~~~~~~~~~~~~~^
+        collection_id=self.id,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database=self.database,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\rust.py", line 511, in _upsert
+    return self.bindings.upsert(
+           ~~~~~~~~~~~~~~~~~~~~^
+        str(collection_id),
+        ^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database,
+        ^^^^^^^^^
+    )
+    ^
+chromadb.errors.InternalError: Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+2026-04-09 20:21:05,898 - agent - ERROR - vector_store.py:94 - [加载知识库]D:\桌面\transformer\Agent项目\data\维护保养.txt加载失败：Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 88, in load_document
+    self.vector_store.add_documents(split_document)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\vectorstores\base.py", line 258, in add_documents
+    return self.add_texts(texts, metadatas, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_chroma\vectorstores.py", line 651, in add_texts
+    self._collection.upsert(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        metadatas=metadatas,  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        ids=ids_with_metadata,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\models\Collection.py", line 513, in upsert
+    self._client._upsert(
+    ~~~~~~~~~~~~~~~~~~~~^
+        collection_id=self.id,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database=self.database,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\rust.py", line 511, in _upsert
+    return self.bindings.upsert(
+           ~~~~~~~~~~~~~~~~~~~~^
+        str(collection_id),
+        ^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database,
+        ^^^^^^^^^
+    )
+    ^
+chromadb.errors.InternalError: Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+2026-04-09 20:21:14,195 - agent - ERROR - vector_store.py:94 - [加载知识库]D:\桌面\transformer\Agent项目\data\选购指南.txt加载失败：Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index
+Traceback (most recent call last):
+  File "D:\桌面\transformer\Agent项目\rag\vector_store.py", line 88, in load_document
+    self.vector_store.add_documents(split_document)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_core\vectorstores\base.py", line 258, in add_documents
+    return self.add_texts(texts, metadatas, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\langchain_chroma\vectorstores.py", line 651, in add_texts
+    self._collection.upsert(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        metadatas=metadatas,  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        ids=ids_with_metadata,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\models\Collection.py", line 513, in upsert
+    self._client._upsert(
+    ~~~~~~~~~~~~~~~~~~~~^
+        collection_id=self.id,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database=self.database,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\86134\miniconda3\Lib\site-packages\chromadb\api\rust.py", line 511, in _upsert
+    return self.bindings.upsert(
+           ~~~~~~~~~~~~~~~~~~~~^
+        str(collection_id),
+        ^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        database,
+        ^^^^^^^^^
+    )
+    ^
+chromadb.errors.InternalError: Error in compaction: Error constructing hnsw segment reader: Error creating hnsw segment reader: Error loading hnsw index

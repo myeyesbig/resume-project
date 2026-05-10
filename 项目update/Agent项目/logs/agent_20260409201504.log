@@ -1,0 +1,6 @@
+2026-04-09 20:15:17,814 - agent - INFO - vector_store.py:90 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫地机器人100问.pdf内容加载成功
+2026-04-09 20:15:24,038 - agent - INFO - vector_store.py:90 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫地机器人100问2.txt内容加载成功
+2026-04-09 20:15:29,096 - agent - INFO - vector_store.py:90 - [加载知识库]D:\桌面\transformer\Agent项目\data\扫拖一体机器人100问.txt内容加载成功
+2026-04-09 20:15:38,177 - agent - INFO - vector_store.py:90 - [加载知识库]D:\桌面\transformer\Agent项目\data\故障排除.txt内容加载成功
+2026-04-09 20:15:44,407 - agent - INFO - vector_store.py:90 - [加载知识库]D:\桌面\transformer\Agent项目\data\维护保养.txt内容加载成功
+2026-04-09 20:15:50,651 - agent - INFO - vector_store.py:90 - [加载知识库]D:\桌面\transformer\Agent项目\data\选购指南.txt内容加载成功

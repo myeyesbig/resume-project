@@ -1,0 +1,17 @@
+fastapi>=0.115.0
+uvicorn>=0.34.0
+sqlmodel>=0.0.22
+python-jose>=3.3.0
+passlib>=1.7.4
+redis>=5.2.0
+fakeredis>=2.30.0
+python-multipart>=0.0.20
+streamlit>=1.43.0
+requests>=2.32.0
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-chroma>=0.2.0
+langchain-text-splitters>=0.3.0
+chromadb>=0.5.0
+pypdf>=5.0.0
+dashscope>=1.20.0
