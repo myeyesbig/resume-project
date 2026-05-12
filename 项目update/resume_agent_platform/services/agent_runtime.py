@@ -1,204 +1,254 @@
-from __future__ import annotations
+"""
+这个模块是 Agent 平台的运行时核心，负责“想下一步、调工具、汇总回答”的完整流程。
 
-import csv
-import json
-import logging
-import os
-import re
-from datetime import datetime
-from pathlib import Path
-from typing import Any
+主要职责包括：
+1. 准备日志、业务 CSV 路径和通义聊天模型。
+2. 提供用户画像、天气、业务报表、知识库检索等工具函数。
+3. 用简单规则先做兜底规划，必要时再让模型按 ReAct 风格决定下一步。
+4. 以生成器形式持续 yield 事件，让 FastAPI 可以把回答流式推给前端。
+5. 把最终回答和工具轨迹写入 state_holder，方便接口层在流结束后持久化消息。
 
-from langchain_community.chat_models.tongyi import ChatTongyi
+这里的注释会同时解释：
+- ReAct 工具调用流程如何落到代码里。
+- `yield` 流式输出和 SSE 之间的关系。
+- Prompt、工具观察、最终回答之间的数据流怎么串起来。
+"""
 
-from resume_agent_platform.services.cache import CacheService
-from resume_agent_platform.services.rag_tool import RagToolService
+from __future__ import annotations  # 开启类型标注延迟解析；`__future__.annotations` 让类型标注延迟解析，比如 `dict[str, Any]` 不会在导入时立刻被求值。
 
-ROOT_DIR = Path(__file__).resolve().parents[1]
-BUSINESS_DATA_PATH = ROOT_DIR / "storage" / "data" / "external" / "records.csv"
-LOG_PATH = ROOT_DIR / "storage" / "logs" / "agent_platform.log"
-LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+import csv  # 导入 CSV 读取工具；`csv.DictReader(...)` 可以按 CSV 表头把每一行转成字典，适合读取业务报表。
+import json  # 导入 JSON 转换工具；`json.dumps()` 把对象转 JSON 字符串，`json.loads()` 把 JSON 字符串转回字典/列表。
+import logging  # 导入日志工具；`logging.getLogger()` 创建日志器，`.info()` 可以把运行过程写进日志文件。
+import os  # 导入环境变量工具；`os.getenv()` 从环境变量读取配置，例如模型名称。
+import re  # 导入正则表达式工具；`re.search()` 用正则表达式查找文本，后面用它从模型回复里抓 JSON。
+from datetime import datetime  # 导入日期时间类；`datetime.now()` 获取当前本地时间，`datetime.utcnow()` 获取当前 UTC 时间。
+from pathlib import Path  # 导入路径处理类；`Path(__file__)` 能处理当前文件路径，`.parents` 可以往上找父目录。
+from typing import Any  # 导入任意类型标注；`Any` 表示任意类型，模型返回值和工具结果形状不固定时常用它。
 
-logger = logging.getLogger("resume_agent_platform")
-if not logger.handlers:
-    logger.setLevel(logging.INFO)
-    file_handler = logging.FileHandler(LOG_PATH, encoding="utf-8")
-    file_handler.setFormatter(
-        logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s")
-    )
-    logger.addHandler(file_handler)
+from langchain_community.chat_models.tongyi import ChatTongyi  # 导入通义聊天模型客户端；`ChatTongyi(...)` 可以创建模型对象，后面用 `.invoke()` 或 `.stream()` 调模型。
 
-
-def utc_now() -> str:
-    return datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+from resume_agent_platform.services.cache import CacheService  # 平台缓存服务，用于记录工具轨迹等临时数据。
+from resume_agent_platform.services.rag_tool import RagToolService  # RAG 工具适配服务，用于知识库搜索、上传和删除。
 
 
-def safe_json_load(raw_text: str, fallback: dict[str, Any]) -> dict[str, Any]:
-    try:
-        return json.loads(raw_text)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", raw_text, re.S)
-        if not match:
-            return fallback
-        try:
-            return json.loads(match.group(0))
-        except json.JSONDecodeError:
-            return fallback
+# 这一段集中定义运行时依赖的文件路径，并确保日志目录存在。
+ROOT_DIR = Path(__file__).resolve().parents[1]  # 计算平台项目根目录；`__file__` 是当前文件路径，`Path(...).resolve()` 转绝对路径，`.parents[1]` 取项目根目录。
+BUSINESS_DATA_PATH = ROOT_DIR / "storage" / "data" / "external" / "records.csv"  # pathlib 的 `/` 表示拼路径；这里拼出业务 CSV 文件位置。
+LOG_PATH = ROOT_DIR / "storage" / "logs" / "agent_platform.log"  # 继续用 `/` 拼出日志文件路径。
+LOG_PATH.parent.mkdir(parents=True, exist_ok=True)  # 确保日志目录存在；`.parent` 取文件所在目录，`.mkdir(...)` 创建目录，`parents=True` 递归创建，`exist_ok=True` 已存在不报错。
 
 
-def chunk_to_text(chunk: Any) -> str:
-    content = getattr(chunk, "content", chunk)
-    if isinstance(content, list):
-        return "".join(str(item) for item in content)
-    return str(content or "")
+# 这一段配置模块级 logger，避免每次实例化 AgentRuntime 都重复添加日志 handler。
+logger = logging.getLogger("resume_agent_platform")  # 获取平台统一日志器；`logging.getLogger(名字)` 获取同名 logger，方便全项目统一写日志。
+if not logger.handlers:  # 避免重复添加日志输出器；`logger.handlers` 是已绑定的输出处理器列表，`not` 表示列表为空。
+    logger.setLevel(logging.INFO)  # 设置日志最低记录级别；`.setLevel(logging.INFO)` 表示 INFO 及以上级别才会写入日志。
+    file_handler = logging.FileHandler(LOG_PATH, encoding="utf-8")  # 创建写入文件的日志处理器；`FileHandler(路径, encoding=...)` 会把日志写到指定文件，UTF-8 支持中文。
+    file_handler.setFormatter(  # 设置日志每一行的格式；`.setFormatter(...)` 给日志处理器设置每行日志长什么样。
+        logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s")  # 创建日志格式模板；`Formatter(...)` 里的 `%(字段)s` 会被时间、级别、名称、消息替换。
+    )  # 日志格式设置结束。
+    logger.addHandler(file_handler)  # 挂载文件日志处理器；`.addHandler(...)` 把文件处理器挂到 logger 上，之后 `logger.info(...)` 才能写到文件。
 
 
+def utc_now() -> str:  # 生成统一格式的 UTC 时间字符串。
+    """返回不带微秒、以 Z 结尾的 UTC ISO 时间。"""
+
+    return datetime.utcnow().replace(microsecond=0).isoformat() + "Z"  # 生成 UTC 时间字符串；`datetime.utcnow()` 取当前 UTC 时间，`.replace(microsecond=0)` 清掉微秒，`.isoformat()` 转字符串，`+ "Z"` 表示 UTC。
+
+
+def safe_json_load(raw_text: str, fallback: dict[str, Any]) -> dict[str, Any]:  # 尝试从模型文本里安全解析 JSON。
+    """优先按纯 JSON 解析；失败时从文本中提取大括号内容再解析。"""
+
+    try:  # 模型理想情况下会直接返回 JSON 字符串。
+        return json.loads(raw_text)  # 直接解析模型返回文本；`json.loads(字符串)` 解析 JSON，如果字符串合法就返回 Python 字典或列表。
+    except json.JSONDecodeError:  # 如果模型返回解释文字或格式不标准，直接解析会失败。
+        match = re.search(r"\{.*\}", raw_text, re.S)  # 从文本里寻找 JSON 形状片段；`re.search(模式, 文本, 标志)` 查第一个匹配，`\{.*\}` 抓大括号内容，`re.S` 让 `.` 匹配换行。
+        if not match:  # 如果文本里没有 JSON 形状的数据，就无法解析。
+            return fallback  # 返回调用方传入的兜底字典，保证主流程不中断。
+        try:  # 找到了疑似 JSON 片段后，再尝试解析一次。
+            return json.loads(match.group(0))  # 解析正则抓到的 JSON 片段；`match.group(0)` 取完整匹配文本，再用 `json.loads(...)` 尝试解析。
+        except json.JSONDecodeError:  # 第二次解析仍然失败，说明模型输出不是合法 JSON。
+            return fallback  # 返回兜底值，后续会走规则规划而不是模型规划。
+
+
+def chunk_to_text(chunk: Any) -> str:  # 把模型返回的各种 chunk 统一转成字符串。
+    """兼容 LangChain 返回对象，把 content 字段或对象本身转成文本。"""
+
+    content = getattr(chunk, "content", chunk)  # 读取模型 chunk 的正文；`getattr(对象, 属性名, 默认值)` 没有 `content` 属性时返回第三个参数 `chunk`。
+    if isinstance(content, list):  # 判断正文是否是列表；`isinstance(值, 类型)` 判断值是不是某种类型。
+        return "".join(str(item) for item in content)  # 把列表正文拼成一个字符串；`"".join(...)` 拼接多个字符串，`str(item)` 把每个列表元素转成字符串。
+    return str(content or "")  # 返回普通字符串正文；`content or ""` 表示 content 为空就用空字符串，`str(...)` 保证返回值一定是字符串。
+
+
+# 这个类是平台 Agent 的核心调度器；外部只需要调用 `stream` 方法即可得到事件流。
 class AgentRuntime:
-    def __init__(self, cache_service: CacheService, rag_tool_service: RagToolService) -> None:
-        self.cache_service = cache_service
-        self.rag_tool_service = rag_tool_service
-        self.chat_model = ChatTongyi(model=os.getenv("AGENT_CHAT_MODEL", "qwen3-max"))
+    """负责 Agent 的工具规划、工具执行和最终回答生成。"""
 
-    def _user_context_lookup(self, user: dict[str, Any], conversation_id: str) -> dict[str, Any]:
-        return {
-            "user_id": user["id"],
-            "username": user["username"],
-            "display_name": user["display_name"],
-            "role": user["role"],
-            "default_city": user["default_city"],
-            "conversation_id": conversation_id,
-        }
+    def __init__(self, cache_service: CacheService, rag_tool_service: RagToolService) -> None:  # 注入缓存和 RAG 工具服务。
+        """保存外部服务依赖，并初始化聊天模型。"""
 
-    def _weather_lookup(self, city: str | None) -> dict[str, Any]:
-        actual_city = city or "上海"
-        weather_map = {
-            "上海": {"天气": "多云", "温度": "22℃", "湿度": "70%", "建议": "注意拖地后及时回充和通风"},
-            "北京": {"天气": "晴", "温度": "19℃", "湿度": "42%", "建议": "干燥环境下适合增加滚刷清洁频率"},
-            "深圳": {"天气": "阵雨", "温度": "26℃", "湿度": "83%", "建议": "高湿环境下注意水箱和滤网维护"},
-        }
-        return {"city": actual_city, **weather_map.get(actual_city, weather_map["上海"])}
+        self.cache_service = cache_service  # 保存缓存服务，后续用于写入工具轨迹。
+        self.rag_tool_service = rag_tool_service  # 保存 RAG 工具服务，知识库搜索会通过它完成。
+        self.chat_model = ChatTongyi(model=os.getenv("AGENT_CHAT_MODEL", "qwen3-max"))  # 初始化聊天模型客户端；`os.getenv(...)` 取模型名，`ChatTongyi(model=...)` 创建模型对象，后面可调用 `.invoke()` 和 `.stream()`。
 
-    def _business_report_lookup(self, user_id: int, month: str | None) -> dict[str, Any]:
-        query_month = month or datetime.now().strftime("%Y-%m")
-        if not BUSINESS_DATA_PATH.exists():
-            return {"found": False, "reason": "business_csv_missing", "month": query_month}
-        with BUSINESS_DATA_PATH.open("r", encoding="utf-8") as handle:
-            reader = csv.DictReader(handle)
-            for row in reader:
-                if row.get("用户ID") == str(user_id) and row.get("时间") == query_month:
-                    return {"found": True, "month": query_month, "record": row}
-        return {"found": False, "month": query_month, "reason": "record_not_found"}
+    def _user_context_lookup(self, user: dict[str, Any], conversation_id: str) -> dict[str, Any]:  # 返回当前用户和会话上下文。
+        """工具：获取当前登录用户画像。"""
 
-    def _knowledge_search(self, query: str, conversation_id: str) -> dict[str, Any]:
-        return self.rag_tool_service.knowledge_search(query=query, session_id=conversation_id)
+        return {  # 返回标准字典，作为工具观察交给后续 prompt 使用。
+            "user_id": user["id"],  # 用户数据库 ID。
+            "username": user["username"],  # 登录用户名。
+            "display_name": user["display_name"],  # 用户展示名。
+            "role": user["role"],  # 用户角色，例如 user/admin。
+            "default_city": user["default_city"],  # 用户默认城市，天气工具会用到。
+            "conversation_id": conversation_id,  # 当前会话 ID，便于追踪工具调用属于哪次对话。
+        }  # 用户上下文字典结束。
 
-    def _tool_observation_to_text(self, tool_name: str, payload: dict[str, Any]) -> str:
-        if tool_name == "knowledge_search":
-            return json.dumps(
-                {
-                    "answer": payload.get("answer"),
-                    "sources": [
-                        {
-                            "source": item.get("source"),
-                            "page": item.get("page"),
-                            "snippet": item.get("snippet"),
-                        }
-                        for item in payload.get("sources", [])
-                    ],
-                },
-                ensure_ascii=False,
-            )
-        return json.dumps(payload, ensure_ascii=False)
+    def _weather_lookup(self, city: str | None) -> dict[str, Any]:  # 按城市返回模拟天气信息。
+        """工具：查询城市天气；当前用静态字典模拟外部天气 API。"""
 
+        actual_city = city or "上海"  # 如果调用方没有传城市，就默认查询上海。
+        weather_map = {  # 静态天气映射表，真实项目里可以替换成外部天气接口。
+            "上海": {"天气": "多云", "温度": "22℃", "湿度": "70%", "建议": "注意拖地后及时回充和通风"},  # 上海天气样例。
+            "北京": {"天气": "晴", "温度": "19℃", "湿度": "42%", "建议": "干燥环境下适合增加滚刷清洁频率"},  # 北京天气样例。
+            "深圳": {"天气": "阵雨", "温度": "26℃", "湿度": "83%", "建议": "高湿环境下注意水箱和滤网维护"},  # 深圳天气样例。
+        }  # 天气映射表结束。
+        return {"city": actual_city, **weather_map.get(actual_city, weather_map["上海"])}  # 返回城市和天气信息；`dict.get(key, 默认值)` 查城市天气，`**字典` 会把天气字典展开合并，未知城市用上海作为默认值。
+
+    def _business_report_lookup(self, user_id: int, month: str | None) -> dict[str, Any]:  # 按用户和月份读取业务报表。
+        """工具：从本地 CSV 查询某个用户某个月的业务数据。"""
+
+        query_month = month or datetime.now().strftime("%Y-%m")  # 确定要查询的月份；`month or ...` 表示 month 为空就用后面，`datetime.now()` 取当前时间，`.strftime("%Y-%m")` 格式化成年-月。
+        if not BUSINESS_DATA_PATH.exists():  # 判断业务 CSV 是否存在；`.exists()` 判断路径是否存在，`not` 表示文件不存在时进入。
+            return {"found": False, "reason": "business_csv_missing", "month": query_month}  # 返回结构化失败原因，方便模型解释。
+        with BUSINESS_DATA_PATH.open("r", encoding="utf-8") as handle:  # 打开业务 CSV 文件准备读取；`.open("r", encoding=...)` 以只读模式打开文件，`with` 会自动关闭文件。
+            reader = csv.DictReader(handle)  # 创建按表头读取的 CSV 迭代器；`csv.DictReader(文件对象)` 会把每一行变成 `{表头: 单元格值}` 字典。
+            for row in reader:  # 逐行扫描业务记录。
+                if row.get("用户ID") == str(user_id) and row.get("时间") == query_month:  # 判断这一行是否匹配用户和月份；`row.get("列名")` 取单元格，`str(user_id)` 把数字 ID 转字符串，`and` 要两个条件都成立。
+                    return {"found": True, "month": query_month, "record": row}  # 找到记录后立即返回业务数据。
+        return {"found": False, "month": query_month, "reason": "record_not_found"}  # 扫完整个 CSV 仍未命中时返回未找到。
+
+    def _knowledge_search(self, query: str, conversation_id: str) -> dict[str, Any]:  # 调用 RAG 知识库检索。
+        """工具：把用户问题交给知识库服务回答。"""
+
+        return self.rag_tool_service.knowledge_search(query=query, session_id=conversation_id)  # 转发给 RAG 工具服务执行搜索；`对象.方法(参数名=值)` 是关键字参数调用。
+
+    def _tool_observation_to_text(self, tool_name: str, payload: dict[str, Any]) -> str:  # 把工具返回值压缩成模型容易读的文本。
+        """把工具观察统一转换成 JSON 字符串，供下一轮规划和最终回答使用。"""
+
+        if tool_name == "knowledge_search":  # 知识库结果可能很长，所以单独提取 answer 和 sources 摘要。
+            return json.dumps(  # 把精简后的知识库结果转成 JSON 字符串；`json.dumps(对象, ensure_ascii=False)` 会保留中文，方便给模型阅读。
+                {  # 只保留模型回答和来源摘要，减少 prompt 长度。
+                    "answer": payload.get("answer"),  # 保存 RAG 回答文本；`payload.get("answer")` 从字典取 answer，没有这个 key 时返回 None，不会报错。
+                    "sources": [  # 来源列表只保留前端和最终回答常用字段。
+                        {  # 单条来源摘要。
+                            "source": item.get("source"),  # 保存来源文件名；`item.get("source")` 取来源字段，用 get 是为了字段缺失时返回 None。
+                            "page": item.get("page"),  # 保存来源页码；`item.get("page")` 取页码，PDF 可能有页码，TXT 可能没有。
+                            "snippet": item.get("snippet"),  # 保存命中文本摘要；`item.get("snippet")` 取 snippet 字段。
+                        }  # 单条来源摘要结束。
+                        for item in payload.get("sources", [])  # 列表推导式的 `for item in ...` 会遍历来源列表；`get("sources", [])` 缺失时返回空列表。
+                    ],  # 来源列表结束。
+                },  # 精简观察对象结束。
+                ensure_ascii=False,  # 保留中文原文，避免变成 Unicode 转义。
+            )  # JSON 序列化结束。
+        return json.dumps(payload, ensure_ascii=False)  # 把非知识库工具结果完整转成 JSON 字符串；`json.dumps(...)` 做序列化，`ensure_ascii=False` 保留中文。
+
+    # 工具分发器把模型计划中的 tool_name 映射到真正的 Python 方法。
     def _dispatch_tool(
-        self,
-        tool_name: str,
-        arguments: dict[str, Any],
-        user: dict[str, Any],
-        conversation_id: str,
-    ) -> dict[str, Any]:
-        if tool_name == "user_context_lookup":
-            return self._user_context_lookup(user=user, conversation_id=conversation_id)
-        if tool_name == "weather_lookup":
-            requested_city = arguments.get("city") or user.get("default_city")
-            return self._weather_lookup(requested_city)
-        if tool_name == "business_report_lookup":
-            return self._business_report_lookup(
-                user_id=user["id"],
-                month=arguments.get("month"),
-            )
-        if tool_name == "knowledge_search":
-            return self._knowledge_search(
-                query=arguments.get("query", ""),
-                conversation_id=conversation_id,
-            )
-        raise ValueError(f"未知工具: {tool_name}")
+        self,  # 当前 AgentRuntime 实例。
+        tool_name: str,  # 要调用的工具名，例如 weather_lookup。
+        arguments: dict[str, Any],  # 工具参数，由规则或模型规划生成。
+        user: dict[str, Any],  # 当前用户快照。
+        conversation_id: str,  # 当前会话 ID。
+    ) -> dict[str, Any]:  # 返回工具执行后的结构化观察。
+        """根据工具名称调用对应工具函数。"""
 
+        if tool_name == "user_context_lookup":  # 用户画像工具不需要额外参数。
+            return self._user_context_lookup(user=user, conversation_id=conversation_id)  # 返回当前用户上下文。
+        if tool_name == "weather_lookup":  # 天气工具可以接受 city 参数。
+            requested_city = arguments.get("city") or user.get("default_city")  # 优先使用工具参数里的城市，没有就用用户默认城市。
+            return self._weather_lookup(requested_city)  # 调用天气查询工具。
+        if tool_name == "business_report_lookup":  # 业务报表工具需要用户 ID 和月份。
+            return self._business_report_lookup(  # 调用 CSV 报表查询。
+                user_id=user["id"],  # 用户 ID 来自当前登录用户，避免前端伪造。
+                month=arguments.get("month"),  # 月份来自工具参数，没有时工具内部会用当前月份。
+            )  # 报表查询调用结束。
+        if tool_name == "knowledge_search":  # 知识库工具需要查询文本和会话上下文。
+            return self._knowledge_search(  # 调用 RAG 知识库搜索。
+                query=arguments.get("query", ""),  # 查询文本来自参数；缺失时传空字符串避免 KeyError。
+                conversation_id=conversation_id,  # 当前会话 ID 用于关联 RAG 会话历史。
+            )  # 知识库搜索调用结束。
+        raise ValueError(f"未知工具: {tool_name}")  # 未注册工具直接报错，避免模型调用不存在的能力。
+
+    # 兜底规划用确定性规则判断下一步，保证即使模型规划失败也能继续工作。
     def _fallback_plan(
-        self,
-        query: str,
-        tool_events: list[dict[str, Any]],
-        user: dict[str, Any],
-    ) -> dict[str, Any]:
-        query_lower = query.lower()
-        tool_names = {event["tool_name"] for event in tool_events}
-        if any(keyword in query for keyword in ("报告", "记录", "分析", "月度", "数据")):
-            if "user_context_lookup" not in tool_names:
-                return {
-                    "type": "tool",
-                    "tool_name": "user_context_lookup",
-                    "arguments": {},
-                    "reason": "先拿到当前用户画像和默认城市。",
-                }
-            if "business_report_lookup" not in tool_names:
-                return {
-                    "type": "tool",
-                    "tool_name": "business_report_lookup",
-                    "arguments": {"month": datetime.now().strftime("%Y-%m")},
-                    "reason": "问题是报告类，需要先取用户月度业务数据。",
-                }
-            return {"type": "tool", "tool_name": "knowledge_search", "arguments": {"query": query}, "reason": "补充知识库依据。"}
-        if any(keyword in query for keyword in ("天气", "湿度", "晴天", "雨天", "回南天", "干燥")):
-            if "user_context_lookup" not in tool_names:
-                return {
-                    "type": "tool",
-                    "tool_name": "user_context_lookup",
-                    "arguments": {},
-                    "reason": "天气相关问题需要先确定用户默认城市。",
-                }
-            if "weather_lookup" not in tool_names:
-                return {
-                    "type": "tool",
-                    "tool_name": "weather_lookup",
-                    "arguments": {"city": user.get("default_city")},
-                    "reason": "先拿城市天气信息。",
-                }
-            return {"type": "tool", "tool_name": "knowledge_search", "arguments": {"query": query}, "reason": "补充设备维护知识。"}
-        if "knowledge_search" not in tool_names:
-            return {
-                "type": "tool",
-                "tool_name": "knowledge_search",
-                "arguments": {"query": query},
-                "reason": "默认先检索知识库。",
-            }
-        return {"type": "final", "answer": "继续整合已有工具结果，生成最终回答。"}
+        self,  # 当前 AgentRuntime 实例。
+        query: str,  # 用户本轮问题。
+        tool_events: list[dict[str, Any]],  # 已经执行过的工具事件列表。
+        user: dict[str, Any],  # 当前用户快照。
+    ) -> dict[str, Any]:  # 返回下一步计划，结构通常是 tool 或 final。
+        """根据关键词和已调用工具，给出一个稳妥的下一步计划。"""
 
+        query_lower = query.lower()  # 保留小写版本，方便未来扩展英文关键词判断。
+        tool_names = {event["tool_name"] for event in tool_events}  # 集合推导式：提取已经调用过的工具名，方便去重判断。
+        if any(keyword in query for keyword in ("报告", "记录", "分析", "月度", "数据")):  # 只要问题包含任一报告类关键词，就走业务报表流程。
+            if "user_context_lookup" not in tool_names:  # 还没获取用户画像时，先取当前用户信息。
+                return {  # 返回一个工具调用计划。
+                    "type": "tool",  # type=tool 表示下一步要调用工具。
+                    "tool_name": "user_context_lookup",  # 工具名是用户上下文查询。
+                    "arguments": {},  # 这个工具不需要额外参数。
+                    "reason": "先拿到当前用户画像和默认城市。",  # 给前端展示或调试用的调用原因。
+                }  # 工具调用计划结束。
+            if "business_report_lookup" not in tool_names:  # 已有用户画像但还没查业务数据时，继续查报表。
+                return {  # 返回业务报表工具计划。
+                    "type": "tool",  # 表示调用工具。
+                    "tool_name": "business_report_lookup",  # 工具名是业务报表查询。
+                    "arguments": {"month": datetime.now().strftime("%Y-%m")},  # 默认查询当前月份。
+                    "reason": "问题是报告类，需要先取用户月度业务数据。",  # 说明为什么调用这个工具。
+                }  # 工具调用计划结束。
+            return {"type": "tool", "tool_name": "knowledge_search", "arguments": {"query": query}, "reason": "补充知识库依据。"}  # 报表查完后补充知识库依据。
+        if any(keyword in query for keyword in ("天气", "湿度", "晴天", "雨天", "回南天", "干燥")):  # 天气或环境类问题走天气流程。
+            if "user_context_lookup" not in tool_names:  # 先拿用户默认城市。
+                return {  # 返回用户上下文工具计划。
+                    "type": "tool",  # 表示下一步调用工具。
+                    "tool_name": "user_context_lookup",  # 工具名是用户上下文查询。
+                    "arguments": {},  # 不需要额外参数。
+                    "reason": "天气相关问题需要先确定用户默认城市。",  # 调用理由。
+                }  # 工具调用计划结束。
+            if "weather_lookup" not in tool_names:  # 有用户上下文后再查天气。
+                return {  # 返回天气工具计划。
+                    "type": "tool",  # 表示调用工具。
+                    "tool_name": "weather_lookup",  # 工具名是天气查询。
+                    "arguments": {"city": user.get("default_city")},  # 默认查用户设置的城市。
+                    "reason": "先拿城市天气信息。",  # 调用理由。
+                }  # 工具调用计划结束。
+            return {"type": "tool", "tool_name": "knowledge_search", "arguments": {"query": query}, "reason": "补充设备维护知识。"}  # 天气查完后再查知识库，给出维护建议。
+        if "knowledge_search" not in tool_names:  # 默认流程至少查一次知识库。
+            return {  # 返回知识库检索计划。
+                "type": "tool",  # 表示下一步调用工具。
+                "tool_name": "knowledge_search",  # 工具名是知识库搜索。
+                "arguments": {"query": query},  # 把用户原问题作为检索 query。
+                "reason": "默认先检索知识库。",  # 调用理由。
+            }  # 工具调用计划结束。
+        return {"type": "final", "answer": "继续整合已有工具结果，生成最终回答。"}  # 已经有足够工具观察时，进入最终回答阶段。
+
+    # 下一步规划先走规则兜底；如果规则认为可以收尾，再让模型判断是否还有必要调用工具。
     def _plan_next_step(
-        self,
-        query: str,
-        history_text: str,
-        user: dict[str, Any],
-        tool_events: list[dict[str, Any]],
-    ) -> dict[str, Any]:
-        heuristic_plan = self._fallback_plan(query=query, tool_events=tool_events, user=user)
-        if heuristic_plan.get("type") == "tool":
-            return heuristic_plan
+        self,  # 当前 AgentRuntime 实例。
+        query: str,  # 用户本轮问题。
+        history_text: str,  # 最近若干轮历史对话，已拼成文本。
+        user: dict[str, Any],  # 当前用户快照。
+        tool_events: list[dict[str, Any]],  # 已执行工具事件。
+    ) -> dict[str, Any]:  # 返回下一步计划。
+        """决定下一步是调用工具还是进入最终回答。"""
 
-        scratchpad = "\n".join(
-            f"工具={event['tool_name']} | 参数={json.dumps(event['arguments'], ensure_ascii=False)} | 观察={event['observation']}"
-            for event in tool_events
-        ) or "暂无工具观察。"
-        planner_prompt = f"""
+        heuristic_plan = self._fallback_plan(query=query, tool_events=tool_events, user=user)  # 先用确定性规则生成稳妥计划。
+        if heuristic_plan.get("type") == "tool":  # 如果规则明确要调工具，就直接执行，不再浪费一次模型调用。
+            return heuristic_plan  # 返回规则计划，保证工具流程可控。
+
+        scratchpad = "\n".join(  # scratchpad 是 ReAct 里的“中间思考记录”，这里保存已有工具观察。
+            f"工具={event['tool_name']} | 参数={json.dumps(event['arguments'], ensure_ascii=False)} | 观察={event['observation']}"  # 每条工具事件压成一行，方便模型阅读。
+            for event in tool_events  # 遍历已经执行过的工具事件。
+        ) or "暂无工具观察。"  # 如果还没有任何工具观察，就给出明确占位文本。
+        planner_prompt = f"""  
 你是一个 ReAct 风格的客服 Agent。每一轮只能返回一个 JSON，决定下一步：
 1. 调用一个工具
 2. 直接结束并准备回答
@@ -225,72 +275,75 @@ class AgentRuntime:
 
 已有观察：
 {scratchpad}
-"""
-        response = self.chat_model.invoke(planner_prompt)
-        content = chunk_to_text(response)
-        parsed = safe_json_load(content, {})
-        if parsed.get("type") in {"tool", "final"}:
-            return parsed
-        return heuristic_plan
+"""  # 规划 prompt 要求模型只输出 JSON，便于后续解析。
+        response = self.chat_model.invoke(planner_prompt)  # 同步调用模型，让它判断下一步。
+        content = chunk_to_text(response)  # 把 LangChain 返回对象统一转成字符串。
+        parsed = safe_json_load(content, {})  # 尝试解析模型输出 JSON；失败时返回空字典。
+        if parsed.get("type") in {"tool", "final"}:  # 只有 type 合法时才信任模型输出。
+            return parsed  # 返回模型规划结果。
+        return heuristic_plan  # 如果模型输出不合法，就回退到规则给出的 final 计划。
 
+    # stream 是主流程：先发 meta，再循环调工具，最后把模型回答以 token 形式逐段产出。
     def stream(
-        self,
-        user: dict[str, Any],
-        conversation_id: str,
-        query: str,
-        history_messages: list[dict[str, Any]],
-        state_holder: dict[str, Any],
-    ):
-        tool_events: list[dict[str, Any]] = []
-        state_holder["answer"] = ""
-        state_holder["tool_events"] = tool_events
-        yield {
-            "event": "meta",
-            "data": {
-                "conversation_id": conversation_id,
-                "cache_backend": self.cache_service.backend_name,
-            },
-        }
+        self,  # 当前 AgentRuntime 实例。
+        user: dict[str, Any],  # 当前登录用户快照。
+        conversation_id: str,  # 当前会话 ID。
+        query: str,  # 用户本轮输入。
+        history_messages: list[dict[str, Any]],  # 当前会话历史消息。
+        state_holder: dict[str, Any],  # 外层传入的可变字典，用于流结束后读取最终答案和工具轨迹。
+    ):  # 这是一个生成器函数，会不断 yield 事件字典。
+        """以事件流形式执行一次 Agent 回答。"""
 
-        history_text = "\n".join(
-            f"{item['role']}: {item['content']}" for item in history_messages[-8:]
-        )
-        for _ in range(4):
-            plan = self._plan_next_step(
-                query=query,
-                history_text=history_text,
-                user=user,
-                tool_events=tool_events,
-            )
-            if plan.get("type") == "final":
-                break
+        tool_events: list[dict[str, Any]] = []  # 本轮工具调用轨迹，从空列表开始累计。
+        state_holder["answer"] = ""  # 初始化最终回答缓存，接口层 finally 里会读取它写入数据库。
+        state_holder["tool_events"] = tool_events  # 把工具事件列表放入 state_holder，外层可以拿到完整轨迹。
+        yield {  # 第一个事件发送元信息，前端可展示缓存后端等调试信息。
+            "event": "meta",  # SSE 事件名 meta。
+            "data": {  # meta 事件的数据体。
+                "conversation_id": conversation_id,  # 当前会话 ID。
+                "cache_backend": self.cache_service.backend_name,  # 当前缓存后端，redis 或 fakeredis。
+            },  # meta 数据体结束。
+        }  # meta 事件结束。
 
-            tool_name = str(plan.get("tool_name", "")).strip()
-            arguments = plan.get("arguments", {}) or {}
-            reason = str(plan.get("reason", "")).strip()
-            observation_payload = self._dispatch_tool(
-                tool_name=tool_name,
-                arguments=arguments,
-                user=user,
-                conversation_id=conversation_id,
-            )
-            observation_text = self._tool_observation_to_text(tool_name, observation_payload)
-            event = {
-                "tool_name": tool_name,
-                "arguments": arguments,
-                "reason": reason,
-                "observation": observation_text[:1000],
-                "created_at": utc_now(),
-            }
-            tool_events.append(event)
-            logger.info(
-                "conversation=%s user=%s tool=%s args=%s",
-                conversation_id,
-                user["username"],
-                tool_name,
-                json.dumps(arguments, ensure_ascii=False),
-            )
-            yield {"event": "tool", "data": event}
+        history_text = "\n".join(  # 把最近历史消息拼成文本，给 planner 和 final prompt 作为上下文。
+            f"{item['role']}: {item['content']}" for item in history_messages[-8:]  # 只取最后 8 条，避免 prompt 过长。
+        )  # 历史文本拼接结束。
+        for _ in range(4):  # 最多规划和调用 4 轮工具，避免模型陷入无限工具循环。
+            plan = self._plan_next_step(  # 生成下一步计划。
+                query=query,  # 传入用户问题。
+                history_text=history_text,  # 传入历史对话文本。
+                user=user,  # 传入用户上下文。
+                tool_events=tool_events,  # 传入已执行工具轨迹。
+            )  # 规划调用结束。
+            if plan.get("type") == "final":  # 如果计划类型是 final，就不再调用工具。
+                break  # 跳出工具循环，进入最终回答阶段。
+
+            tool_name = str(plan.get("tool_name", "")).strip()  # 读取工具名并去掉首尾空格，避免模型输出多余空白。
+            arguments = plan.get("arguments", {}) or {}  # 读取工具参数；如果是 None 或空值就兜底为空字典。
+            reason = str(plan.get("reason", "")).strip()  # 读取工具调用理由，前端展示时更可解释。
+            observation_payload = self._dispatch_tool(  # 真正执行工具。
+                tool_name=tool_name,  # 工具名。
+                arguments=arguments,  # 工具参数。
+                user=user,  # 当前用户。
+                conversation_id=conversation_id,  # 当前会话。
+            )  # 工具执行结束。
+            observation_text = self._tool_observation_to_text(tool_name, observation_payload)  # 把工具结果压成适合 prompt 的字符串。
+            event = {  # 构造一条标准工具事件。
+                "tool_name": tool_name,  # 工具名。
+                "arguments": arguments,  # 工具参数。
+                "reason": reason,  # 工具调用原因。
+                "observation": observation_text[:1000],  # 工具观察截断到 1000 字，避免前端和 prompt 过长。
+                "created_at": utc_now(),  # 工具调用时间。
+            }  # 工具事件构造结束。
+            tool_events.append(event)  # 把工具事件追加到本轮轨迹。
+            logger.info(  # 写入工具调用日志，便于排查 Agent 为什么这么回答。
+                "conversation=%s user=%s tool=%s args=%s",  # 使用 logging 的占位符格式，避免提前拼接字符串。
+                conversation_id,  # 第一个 %s：会话 ID。
+                user["username"],  # 第二个 %s：用户名。
+                tool_name,  # 第三个 %s：工具名。
+                json.dumps(arguments, ensure_ascii=False),  # 第四个 %s：工具参数 JSON。
+            )  # 日志写入结束。
+            yield {"event": "tool", "data": event}  # 把工具事件推给前端，前端可以实时展示工具轨迹。
 
         final_prompt = f"""
 你是一个面向扫地机器人场景的多工具智能客服 Agent。
@@ -312,19 +365,19 @@ class AgentRuntime:
 1. 语气专业、自然、可执行。
 2. 如果是报告类问题，回答用 Markdown 分段。
 3. 如果工具信息不足，要明确说明不足点。
-"""
-        for chunk in self.chat_model.stream(final_prompt):
-            text = chunk_to_text(chunk)
-            if not text:
-                continue
-            state_holder["answer"] += text
-            yield {"event": "token", "data": {"content": text}}
+"""  # 最终回答 prompt：把用户、历史和工具观察汇总给模型生成自然语言答复。
+        for chunk in self.chat_model.stream(final_prompt):  # 使用模型流式接口，一边生成一边返回给前端。
+            text = chunk_to_text(chunk)  # 把每个流式 chunk 转成普通文本。
+            if not text:  # 如果当前 chunk 没有实际文本，就跳过。
+                continue  # 继续等待下一段模型输出。
+            state_holder["answer"] += text  # 累积完整回答，方便流结束后持久化到数据库。
+            yield {"event": "token", "data": {"content": text}}  # 产出一个 token 事件，前端会把它拼到助手回答里。
 
-        self.cache_service.set_tool_trace(conversation_id, tool_events)
-        yield {
-            "event": "done",
-            "data": {
-                "answer": state_holder["answer"],
-                "tool_events": tool_events,
-            },
-        }
+        self.cache_service.set_tool_trace(conversation_id, tool_events)  # 把本轮工具轨迹写入缓存，方便后续调试查看。
+        yield {  # 发送 done 事件，表示本轮 Agent 回答结束。
+            "event": "done",  # SSE 事件名 done。
+            "data": {  # done 事件数据体。
+                "answer": state_holder["answer"],  # 完整助手回答。
+                "tool_events": tool_events,  # 完整工具调用轨迹。
+            },  # done 数据体结束。
+        }  # done 事件结束。

@@ -1,0 +1,44 @@
+# macOS system files
+.DS_Store
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# IDE/editor metadata
+.idea/
+.vscode/
+
+# Runtime logs
+*.log
+logs/
+
+# Local databases and generated vector stores
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+storage/chroma/
+
+# Build/test/cache outputs
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+dist/
+build/
+
+# Streamlit local config/secrets
+.streamlit/secrets.toml
