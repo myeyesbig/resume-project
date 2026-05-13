@@ -82,7 +82,7 @@ def init_db() -> None:  # 初始化数据库的函数；返回 None，说明它�
     """根据 SQLModel 元数据创建所有还不存在的表。"""
 
     SQLModel.metadata.create_all(engine)  # 创建所有缺失的数据表；`SQLModel.metadata` 收集所有 `table=True` 的模型，`.create_all(engine)` 按模型建表。
-
+    """去 storage/agent_platform.db 这个 SQLite 数据库里，检查 User、Conversation、Message 这些表有没有存在。如果不存在，就创建它们。"""
 
 def get_session():  # 这是 FastAPI 依赖函数；接口里写 `Depends(get_session)` 时会自动执行它。
     """为一次请求提供数据库会话，用完自动关闭。"""

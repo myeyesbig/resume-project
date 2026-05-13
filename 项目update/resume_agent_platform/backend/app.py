@@ -106,7 +106,10 @@ def serialize_user(user: User) -> dict:  # 把数据库 User 模型转成接口�
 
 
 def serialize_message(message: Message) -> dict:  # 把数据库 Message 模型转成接口可返回的字典。
-    """把消息里的 tool_trace_json 解析成真正的列表。"""
+    """把消息里的 tool_trace_json 解析成真正的列表。比如数据库里存的是字符串："[{\"tool\":\"rag_search\",\"status\":\"ok\"}]"，前端更希望拿到真正的列表，
+    [
+    {"tool": "rag_search", "status": "ok"}
+    ]"""
 
     try:  # tool_trace_json 正常情况下是 JSON 字符串。
         tool_trace = json.loads(message.tool_trace_json)  # 把工具轨迹字符串还原成 Python 列表。
@@ -218,16 +221,16 @@ def encode_sse(event_name: str, data: dict) -> str:  # 把事件名和数据编�
     return f"event: {event_name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"  # SSE 每个事件由 event/data 行组成，空行表示一个事件结束。
 
 
-@app.on_event("startup")  # FastAPI 启动事件，在应用启动时执行一次。
+@app.on_event("startup")  # FastAPI 启动事件，在应用启动时执行一次。app.on_event("startup")是固定写法，表示注册一个在应用启动时执行的函数。
 def on_startup() -> None:  # 启动回调函数。
     """应用启动时确保数据库表已创建。"""
 
     init_db()  # 再次执行建表逻辑，保证通过 ASGI 服务启动时数据库也准备好。
 
 
-@app.post("/api/auth/register")  # 注册 POST 路由，接收 JSON 请求体。
+@app.post("/api/auth/register")  # 注册 POST 路由，接收 JSON 请求体。后段定义什么路径，前端就定义什么路径
 def register(payload: RegisterRequest, session: Session = Depends(get_session)):  # payload 由 Pydantic 校验，session 由依赖注入提供。
-    """注册新用户。"""
+    """注册新用户。因为FastAPI 会根据 RegisterRequest 这个模型，把 JSON 转成 Python 对象，所以可以取payload.username"""
 
     try:  # 注册可能因为用户名重复等业务错误失败。
         user = register_user(  # 调用认证服务创建用户。

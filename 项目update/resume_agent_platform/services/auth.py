@@ -55,10 +55,10 @@ def create_access_token(user: User) -> str:  # 定义“创建登录 token”的
         "role": user.role,  # 保存用户角色；`user.role` 读取用户角色，前端可用它判断是否展示管理员功能。
         "exp": expire_at,  # 保存 token 过期时间；`exp` 是 JWT 约定字段，`jwt.decode()` 会自动检查这个时间是否已过期。
     }  # payload 定义结束。
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)  # 生成并返回 JWT 字符串；`jwt.encode(内容, 密钥, algorithm=算法)` 会把 payload 签名，别人没有密钥就不能伪造。
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)  # 生成并返回 JWT 字符串；`jwt.encode(内容, 密钥, algorithm=算法)` 会把 payload 签名，别人没有密钥就不能伪造。类似eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.xxx.yyy
 
 
-def decode_access_token(token: str) -> dict:  # 定义“解析登录 token”的函数；它接收 token 字符串，成功时返回 payload 字典，失败时 jose 会抛异常。
+def decode_access_token(token: str) -> dict:  # 定义“解析登录 token”的函数；它接收 token 字符串，成功时返回原来的 payload 字典，失败时 jose 会抛异常。
     """验证 JWT 签名和过期时间，并返回 payload。"""
 
     return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])  # 解析并验证 JWT；`jwt.decode(token, 密钥, algorithms=[允许算法])` 会验证签名、算法和过期时间，然后返回原 payload。
