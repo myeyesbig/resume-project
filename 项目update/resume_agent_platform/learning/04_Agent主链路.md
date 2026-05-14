@@ -91,13 +91,14 @@ append_message(role="user", content=payload.message)
 项目update/resume_agent_platform/services/agent_runtime.py
 ```
 
-当前有 4 个工具：
+当前有 5 个工具：
 
 | 工具名 | 方法 | 作用 |
 | --- | --- | --- |
 | `user_context_lookup` | `_user_context_lookup()` | 获取当前用户、角色、默认城市、会话 ID |
 | `weather_lookup` | `_weather_lookup()` | 查询模拟天气 |
 | `business_report_lookup` | `_business_report_lookup()` | 从 CSV 查用户月度报表 |
+| `device_diagnostic_lookup` | `_device_diagnostic_lookup()` | 结合用户问题和月度报表做设备初步诊断 |
 | `knowledge_search` | `_knowledge_search()` | 调用 `resume_rag` 知识库 |
 
 ## Agent 工具调用图
@@ -109,10 +110,12 @@ flowchart TB
     Rule --> NeedTool{"需要工具？"}
     NeedTool -->|报告类| UserTool["user_context_lookup"]
     NeedTool -->|报告类| ReportTool["business_report_lookup"]
+    NeedTool -->|诊断类| DiagnosticTool["device_diagnostic_lookup"]
     NeedTool -->|天气类| WeatherTool["weather_lookup"]
     NeedTool -->|默认| RagTool["knowledge_search"]
     UserTool --> Trace["tool_events 工具轨迹"]
     ReportTool --> Trace
+    DiagnosticTool --> Trace
     WeatherTool --> Trace
     RagTool --> Trace
     Trace --> FinalPrompt["final_prompt"]
@@ -126,6 +129,7 @@ flowchart TB
 
 它是规则兜底，不完全依赖模型。规则大概是：
 
+- 如果问题包含“漏扫、回充、滤网、耗材、避障、宠物毛发、拖地、故障”，先查用户上下文，再做设备诊断，最后补充知识库。
 - 如果问题包含“报告、记录、分析、月度、数据”，先查用户上下文，再查业务报表，最后补充知识库。
 - 如果问题包含“天气、湿度、晴天、雨天、回南天、干燥”，先查用户上下文，再查天气，最后补充知识库。
 - 其他问题默认查知识库。
@@ -215,7 +219,6 @@ finally 的作用：
 
 1. 为什么聊天接口用 SSE，而不是普通 JSON？
 2. `meta`、`tool`、`token`、`done` 四种事件分别干什么？
-3. AgentRuntime 有哪 4 个工具？
+3. AgentRuntime 有哪 5 个工具？
 4. 报告类问题会优先调用哪些工具？
 5. 前后端 token 字段不一致的问题在哪里？
-
